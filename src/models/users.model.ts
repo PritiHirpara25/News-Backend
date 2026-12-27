@@ -31,6 +31,13 @@ const userSchema = new mongoose.Schema<IUser>({
     }
 })
 
+userSchema.set('toJSON', {
+    transform: (_doc, ret) => {
+        const { password, ...safeUser } = ret;
+        return safeUser;
+    },
+});
+
 const User = mongoose.model<IUser>('User', userSchema);
 
 export default User;

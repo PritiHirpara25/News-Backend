@@ -7,7 +7,7 @@ const commentRouter: Router = Router();
 commentRouter.get('/', commentController.getAllComment)
 
 // update user
-commentRouter.put('/:id', commentController.updateComment);
+commentRouter.put('/:id', commentController.updateCommentStatus);
 
 // delete user
 commentRouter.delete('/:id', commentController.deleteComment);

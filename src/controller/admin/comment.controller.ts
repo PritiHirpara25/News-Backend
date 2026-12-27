@@ -16,7 +16,7 @@ export const addComment = (req: Request, res: Response) => {
     }
 }
 
-export const updateComment = (req: Request, res: Response) => {
+export const updateCommentStatus = (req: Request, res: Response) => {
     try {
 
     } catch (error) {
