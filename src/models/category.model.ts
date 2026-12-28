@@ -27,7 +27,7 @@ const categorySchema = new mongoose.Schema<ICategory>({
     { timestamps: true }
 )
 
-categorySchema.pre('save', function () {
+categorySchema.pre('validate', function () {
     if (this.isModified("name")) {
         this.slug = slugify(this.name, {
             lower: true,
