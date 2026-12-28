@@ -3,8 +3,6 @@ import * as SettingsController from "../../controller/admin/settings.controller.
 
 const settingRouter: Router = Router();
 
-settingRouter.get("/", SettingsController.getSettings);
-
-settingRouter.put("/", SettingsController.updateSettings);
+settingRouter.post("/", SettingsController.updateSettings);
 
 export default settingRouter;

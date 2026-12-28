@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import bcrypt from 'bcrypt';
 
 interface IUser {
     fullname: string;
@@ -29,7 +30,17 @@ const userSchema = new mongoose.Schema<IUser>({
         default: 'author',
         required: true
     }
-})
+},
+    {
+        timestamps: true
+    }
+)
+
+userSchema.pre('save', async function () {
+    if (this.isModified('password')) {
+        this.password = await bcrypt.hash(this.password, 12);
+    }
+});
 
 userSchema.set('toJSON', {
     transform: (_doc, ret) => {

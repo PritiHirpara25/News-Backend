@@ -1,6 +1,5 @@
 import { type Request, type Response } from "express";
 import User from "../../models/users.model.js";
-import bcrypt from "bcrypt";
 import mongoose from "mongoose";
 
 export const getAllUsers = async (req: Request, res: Response) => {
@@ -33,12 +32,10 @@ export const addUser = async (req: Request, res: Response) => {
             });
         }
 
-        const hasgesPassword = await bcrypt.hash(password, 10);
-
         const user = await User.create({
             fullname,
             username,
-            password: hasgesPassword,
+            password,
             role
         });
 
@@ -72,19 +69,15 @@ export const updateUser = async (req: Request, res: Response) => {
             });
         }
 
-        const { fullname, username, role } = req.body;
+        const { fullname, password, role } = req.body;
 
-        if (!fullname || !username) {
+        if (!fullname || !role) {
             return res.status(400).json({
-                message: "All required fields must be provided"
+                message: "Full name and role are required"
             });
         }
 
-        const user = await User.findOneAndUpdate(
-            { _id: id },
-            { fullname, username, role },
-            { new: true, runValidators: true }
-        );
+        const user = await User.findById(id);
 
         if (!user) {
             return res.status(404).json({
@@ -92,18 +85,21 @@ export const updateUser = async (req: Request, res: Response) => {
             });
         }
 
+        user.fullname = fullname;
+        user.role = role;
+
+        if (typeof password === "string" && password.trim()) {
+            user.password = password;
+        }
+
+        await user.save();
+
         return res.status(200).json({
             message: "User updated successfully!",
             user
         });
 
     } catch (error: any) {
-        if (error.code === 11000) {
-            return res.status(409).json({
-                message: "Username already exists"
-            });
-        }
-
         return res.status(500).json({
             message: error.message
         });

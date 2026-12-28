@@ -8,14 +8,20 @@ import publicCommentRoutes from './routes/public/comment.routes.js';
 import publicNewsRoutes from './routes/public/news.routes.js';
 import cors from 'cors';
 import config from './config/config.js';
+import cookieParser from 'cookie-parser';
+import { authMiddleware } from './middleware/auth.middleware.js';
+import { adminMiddleware } from './middleware/admin.middleware.js';
+import settingRouter from './routes/admin/settings.routes.js';
 
 const app: Application = express();
 
 app.use(cors({
-    origin: config.CLIENT_URL
+    origin: config.CLIENT_URL,
+    credentials: true
 }));
 
 app.use(express.json());
+app.use(cookieParser());
 
 // Public Routes
 app.use('/api/news', publicNewsRoutes);
@@ -23,9 +29,10 @@ app.use("/api/comments", publicCommentRoutes);
 
 // Admin Routes
 app.use('/api/admin/', authRouter);
-app.use("/api/admin/users", usersRouter);
-app.use("/api/admin/category", categoryRouter);
-app.use("/api/admin/article", articleRouter);
-app.use("/api/admin/comments", commentRouter);
+app.use("/api/admin/users", authMiddleware, adminMiddleware, usersRouter);
+app.use("/api/admin/category", authMiddleware, adminMiddleware, categoryRouter);
+app.use("/api/admin/article", authMiddleware, articleRouter);
+app.use("/api/admin/comments", authMiddleware, commentRouter);
+app.use('/api/admin/settings', authMiddleware, adminMiddleware, settingRouter);
 
 export default app;
