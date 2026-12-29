@@ -1,14 +1,17 @@
 import mongoose from "mongoose";
 
-interface INews {
+interface IArticle {
     title: string;
     content: string;
     category: mongoose.Types.ObjectId;
     author: mongoose.Types.ObjectId;
-    image: string;
+    image: {
+        url: string;
+        public_id: string;
+    };
 }
 
-const newsSchema = new mongoose.Schema<INews>({
+const articleSchema = new mongoose.Schema<IArticle>({
     title: {
         type: String,
         required: true,
@@ -29,13 +32,19 @@ const newsSchema = new mongoose.Schema<INews>({
         required: true
     },
     image: {
-        type: String,
-        required: true
+        url: {
+            type: String,
+            required: true
+        },
+        public_id: {
+            type: String,
+            required: true
+        }
     }
 },
     { timestamps: true }
 )
 
-const News = mongoose.model<INews>('News', newsSchema);
+const Articles = mongoose.model<IArticle>('Articles', articleSchema);
 
-export default News;
+export default Articles;

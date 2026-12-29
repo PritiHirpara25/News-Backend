@@ -21,6 +21,7 @@ app.use(cors({
 }));
 
 app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 
 // Public Routes
@@ -30,7 +31,7 @@ app.use("/api/comments", publicCommentRoutes);
 // Admin Routes
 app.use('/api/admin/', authRouter);
 app.use("/api/admin/users", authMiddleware, adminMiddleware, usersRouter);
-app.use("/api/admin/category", authMiddleware, adminMiddleware, categoryRouter);
+app.use("/api/admin/category", authMiddleware, categoryRouter);
 app.use("/api/admin/article", authMiddleware, articleRouter);
 app.use("/api/admin/comments", authMiddleware, commentRouter);
 app.use('/api/admin/settings', authMiddleware, adminMiddleware, settingRouter);

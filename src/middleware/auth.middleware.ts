@@ -16,7 +16,7 @@ export const authMiddleware = (req: Request, res: Response, next: NextFunction) 
         const decoded = jwt.verify(token, config.JWT_SECRET);
 
         req.user = decoded as {
-            id: string;
+            _id: string;
             fullname: string;
             role: 'author' | 'admin'
         };

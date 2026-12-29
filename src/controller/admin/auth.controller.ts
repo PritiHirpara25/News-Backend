@@ -30,7 +30,7 @@ export const adminLogin = async (req: Request, res: Response) => {
         }
 
         const jwtData = {
-            id: user._id,
+            _id: user._id,
             fullname: user.fullname,
             role: user.role
         }

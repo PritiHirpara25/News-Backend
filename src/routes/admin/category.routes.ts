@@ -1,18 +1,19 @@
 import { Router } from "express";
 import * as categoryController from '../../controller/admin/category.controller.js'
+import { adminMiddleware } from "../../middleware/admin.middleware.js";
 
 const categoryRouter: Router = Router();
 
-// Get all users
-categoryRouter.get('/', categoryController.getAllCategory)
+// Get all categories (accessible to authenticated authors & admins)
+categoryRouter.get('/', categoryController.getAllCategory);
 
-// create user
-categoryRouter.post('/', categoryController.addCategory);
+// create category (admin only)
+categoryRouter.post('/', adminMiddleware, categoryController.addCategory);
 
-// update user
-categoryRouter.put('/:id', categoryController.updateCategory);
+// update category (admin only)
+categoryRouter.put('/:id', adminMiddleware, categoryController.updateCategory);
 
-// delete user
-categoryRouter.delete('/:id', categoryController.deleteCategory);
+// delete category (admin only)
+categoryRouter.delete('/:id', adminMiddleware, categoryController.deleteCategory);
 
 export default categoryRouter;
