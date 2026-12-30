@@ -12,6 +12,7 @@ import cookieParser from 'cookie-parser';
 import { authMiddleware } from './middleware/auth.middleware.js';
 import { adminMiddleware } from './middleware/admin.middleware.js';
 import settingRouter from './routes/admin/settings.routes.js';
+import dashboardRouter from './routes/admin/dashboard.routes.js';
 
 const app: Application = express();
 
@@ -35,5 +36,6 @@ app.use("/api/admin/category", authMiddleware, categoryRouter);
 app.use("/api/admin/article", authMiddleware, articleRouter);
 app.use("/api/admin/comments", authMiddleware, commentRouter);
 app.use('/api/admin/settings', authMiddleware, adminMiddleware, settingRouter);
+app.use('/api/admin/dashboard', authMiddleware, dashboardRouter);
 
 export default app;

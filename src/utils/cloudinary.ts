@@ -2,12 +2,15 @@ import { Readable } from "stream";
 import cloudinary from "../config/cloudinary.js"
 import type { UploadApiResponse } from "cloudinary";
 
-export const uploadImage = (buffer: Buffer): Promise<UploadApiResponse> => {
+export const uploadImage = (
+    buffer: Buffer,
+    folder = "news-cms/articles"
+): Promise<UploadApiResponse> => {
     return new Promise((resolve, reject) => {
 
         const uploadStream = cloudinary.uploader.upload_stream(
             {
-                folder: "news-cms/articles",
+                folder,
                 resource_type: "image"
             },
             (error, result) => {
