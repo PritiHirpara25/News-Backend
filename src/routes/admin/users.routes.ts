@@ -1,5 +1,7 @@
 import { Router } from "express";
-import * as UsersController from '../../controller/admin/users.controller.js'
+import * as UsersController from '../../controller/admin/users.controller.js';
+import validationMiddleware from "../../middleware/validation.middleware.js";
+import { createUserValidation, updateUserValidation } from "../../validations/user.validation.js";
 
 const usersRouter: Router = Router();
 
@@ -7,10 +9,10 @@ const usersRouter: Router = Router();
 usersRouter.get('/', UsersController.getAllUsers)
 
 // create user
-usersRouter.post('/', UsersController.addUser);
+usersRouter.post('/', createUserValidation, validationMiddleware, UsersController.addUser);
 
 // update user
-usersRouter.put('/:id', UsersController.updateUser);
+usersRouter.put('/:id', updateUserValidation, validationMiddleware, UsersController.updateUser);
 
 // delete user
 usersRouter.delete('/:id', UsersController.deleteUser);
