@@ -1,6 +1,7 @@
 import { NextFunction, Request, Response } from "express";
 import jwt from "jsonwebtoken";
 import config from "../config/config.js";
+import throwError from "../utils/throwError.js";
 
 export const authMiddleware = (req: Request, res: Response, next: NextFunction) => {
     try {
@@ -8,9 +9,7 @@ export const authMiddleware = (req: Request, res: Response, next: NextFunction) 
         const token = req.cookies.token;
 
         if (!token) {
-            return res.status(401).json({
-                message: "Unauthorized"
-            })
+            return next(throwError("Unauthorized", 401));
         }
 
         const decoded = jwt.verify(token, config.JWT_SECRET);
@@ -24,8 +23,6 @@ export const authMiddleware = (req: Request, res: Response, next: NextFunction) 
         next();
 
     } catch (error) {
-        return res.status(401).json({
-            message: "Invalid or expired token"
-        });
+        return next(throwError("Invalid or expired token", 401));
     }
 }

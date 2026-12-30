@@ -1,17 +1,16 @@
-import { type Request, type Response } from "express";
+import { NextFunction, type Request, type Response } from "express";
 import { uploadImage } from "../../utils/cloudinary.js";
 import Articles from "../../models/article.model.js";
 import Category from "../../models/category.model.js";
 import mongoose from "mongoose";
 import cloudinary from "../../config/cloudinary.js";
+import throwError from "../../utils/throwError.js";
 
-export const getAllArticles = async (req: Request, res: Response) => {
+export const getAllArticles = async (req: Request, res: Response, next: NextFunction) => {
     try {
 
         if (!req.user) {
-            return res.status(401).json({
-                message: "Unauthorized"
-            });
+            return next(throwError("Unauthorized", 401));
         }
 
         let articles;
@@ -32,46 +31,36 @@ export const getAllArticles = async (req: Request, res: Response) => {
         });
 
     } catch (error: any) {
-        return res.status(500).json({
-            message: error.message
-        });
+        return next(error);
     }
 }
 
-export const addArticle = async (req: Request, res: Response) => {
+export const addArticle = async (req: Request, res: Response, next: NextFunction) => {
     try {
 
         const { title, content, category } = req.body;
         const file = req.file;
 
         if (!title || !content || !category || !file) {
-            return res.status(400).json({
-                message: "All required fields must be provided"
-            });
+            return next(throwError("All required fields must be provided", 400));
         }
 
         if (!req.user) {
-            return res.status(401).json({
-                message: "Unauthorized"
-            });
+            return next(throwError("Unauthorized", 401));
         }
 
         const authorId = req.user._id;
 
         // Validate category ID format
         if (!mongoose.Types.ObjectId.isValid(category)) {
-            return res.status(400).json({
-                message: "Invalid category ID"
-            });
+            return next(throwError("Invalid category ID", 400));
         }
 
         // Check whether category exists
         const existingCategory = await Category.findById(category);
 
         if (!existingCategory) {
-            return res.status(404).json({
-                message: "Category not found"
-            });
+            return next(throwError("Category not found", 404));
         }
 
         // Upload image to Cloudinary
@@ -94,66 +83,50 @@ export const addArticle = async (req: Request, res: Response) => {
         });
 
     } catch (error: any) {
-        return res.status(500).json({
-            message: error.message
-        });
+        return next(error);
     }
 }
 
-export const updateArticle = async (req: Request, res: Response) => {
+export const updateArticle = async (req: Request, res: Response, next: NextFunction) => {
     try {
 
         const { id } = req.params;
 
         if (typeof id !== "string" || !mongoose.Types.ObjectId.isValid(id)) {
-            return res.status(400).json({
-                message: "Invalid article ID"
-            });
+            return next(throwError("Invalid article ID", 400));
         }
 
         const { title, content, category } = req.body;
         const file = req.file;
 
         if (!title?.trim() || !content?.trim() || !category?.trim()) {
-            return res.status(400).json({
-                message: "All required fields must be provided"
-            });
+            return next(throwError("All required fields must be provided", 400));
         }
 
         if (!req.user) {
-            return res.status(401).json({
-                message: "Unauthorized"
-            });
+            return next(throwError("Unauthorized", 401));
         }
 
         // Validate category ID format
         if (!mongoose.Types.ObjectId.isValid(category)) {
-            return res.status(400).json({
-                message: "Invalid category ID"
-            });
+            return next(throwError("Invalid category ID", 400));
         }
 
         // Check whether category exists
         const existingCategory = await Category.findById(category);
 
         if (!existingCategory) {
-            return res.status(404).json({
-                message: "Category not found"
-            });
+            return next(throwError("Category not found", 404));
         }
 
         const article = await Articles.findById(id);
 
         if (!article) {
-            return res.status(404).json({
-                message: "Article not found!"
-            });
+            return next(throwError("Article not found!", 404));
         }
 
         if (req.user.role !== "admin" && article.author.toString() !== req.user._id.toString()) {
-            return res.status(403).json({
-                message: "You are not authorized to update this article"
-            })
+            return next(throwError("You are not authorized to update this article", 403));
         }
 
         article.title = title;
@@ -198,41 +171,31 @@ export const updateArticle = async (req: Request, res: Response) => {
         });
 
     } catch (error: any) {
-        return res.status(500).json({
-            message: error.message
-        });
+        return next(error);
     }
 }
 
-export const deleteArticle = async (req: Request, res: Response) => {
+export const deleteArticle = async (req: Request, res: Response, next: NextFunction) => {
     try {
 
         const { id } = req.params;
 
         if (typeof id !== "string" || !mongoose.Types.ObjectId.isValid(id)) {
-            return res.status(400).json({
-                message: "Invalid article ID"
-            });
+            return next(throwError("Invalid article ID", 400));
         }
 
         if (!req.user) {
-            return res.status(401).json({
-                message: "Unauthorized"
-            });
+            return next(throwError("Unauthorized", 401));
         }
 
         const article = await Articles.findById(id);
 
         if (!article) {
-            return res.status(404).json({
-                message: "Article not found!"
-            })
+            return next(throwError("Article not found!", 404));
         }
 
         if (req.user.role !== "admin" && article.author.toString() !== req.user._id.toString()) {
-            return res.status(403).json({
-                message: "You are not authorized to update this article"
-            })
+            return next(throwError("You are not authorized to update this article", 403));
         }
 
         await Articles.findByIdAndDelete(id);
@@ -250,8 +213,6 @@ export const deleteArticle = async (req: Request, res: Response) => {
         })
 
     } catch (error: any) {
-        return res.status(500).json({
-            message: error.message
-        });
+        return next(error);
     }
 }

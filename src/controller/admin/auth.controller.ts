@@ -1,32 +1,27 @@
-import { type Request, type Response } from "express";
+import { NextFunction, type Request, type Response } from "express";
 import User from "../../models/users.model.js";
 import bcrypt from 'bcrypt';
 import jwt from "jsonwebtoken";
 import config from "../../config/config.js";
+import throwError from "../../utils/throwError.js";
 
-export const adminLogin = async (req: Request, res: Response) => {
+export const adminLogin = async (req: Request, res: Response, next: NextFunction) => {
     try {
 
         const { username, password } = req.body;
 
         if (!username || !password) {
-            return res.status(400).json({
-                message: "Username and password are required"
-            });
+            return next(throwError("Username and password are required", 400));
         }
 
         const user = await User.findOne({ username });
         if (!user) {
-            return res.status(401).json({
-                message: "Invalid username or password"
-            })
+            return next(throwError("Invalid username or password", 401));
         }
 
         const isMatch = await bcrypt.compare(password, user.password);
         if (!isMatch) {
-            return res.status(401).json({
-                message: "Invalid username or password"
-            })
+            return next(throwError("Invalid username or password", 401));
         }
 
         const jwtData = {
@@ -61,13 +56,11 @@ export const adminLogin = async (req: Request, res: Response) => {
         })
 
     } catch (error: any) {
-        return res.status(500).json({
-            message: error.message
-        });
+        return next(error);
     }
 }
 
-export const logout = (req: Request, res: Response) => {
+export const logout = (req: Request, res: Response, next: NextFunction) => {
     try {
 
         res.clearCookie('token',
@@ -84,18 +77,14 @@ export const logout = (req: Request, res: Response) => {
         })
 
     } catch (error: any) {
-        return res.status(500).json({
-            message: error.message
-        });
+        return next(error);
     }
 }
 
-export const getAdminProfile = (req: Request, res: Response) => {
+export const getAdminProfile = (req: Request, res: Response, next: NextFunction) => {
     try {
         if (!req.user) {
-            return res.status(401).json({
-                message: "Unauthorized"
-            });
+            return next(throwError("Unauthorized", 401));
         }
 
         return res.status(200).json({
@@ -103,8 +92,6 @@ export const getAdminProfile = (req: Request, res: Response) => {
             user: req.user
         });
     } catch (error: any) {
-        return res.status(500).json({
-            message: error.message
-        });
+        return next(error);
     }
 }

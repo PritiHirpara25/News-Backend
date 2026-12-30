@@ -1,16 +1,15 @@
-import { type Request, type Response } from "express";
+import { NextFunction, type Request, type Response } from "express";
 import Articles from "../../models/article.model.js";
 import Category from "../../models/category.model.js";
 import User from "../../models/users.model.js";
+import throwError from "../../utils/throwError.js";
 
-export const getDashboard = async (req: Request, res: Response) => {
+export const getDashboard = async (req: Request, res: Response, next: NextFunction) => {
     try {
         let articleCount;
 
         if (!req.user) {
-            return res.status(401).json({
-                message: "Unauthorized"
-            });
+            return next(throwError("Unauthorized", 401));
         }
 
         if (req.user.role === 'admin') {
@@ -29,8 +28,6 @@ export const getDashboard = async (req: Request, res: Response) => {
         })
 
     } catch (error: any) {
-        return res.status(500).json({
-            message: error.message
-        });
+        return next(error);
     }
 }

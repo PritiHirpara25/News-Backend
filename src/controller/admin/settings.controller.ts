@@ -1,9 +1,10 @@
-import { type Request, type Response } from "express";
+import { NextFunction, type Request, type Response } from "express";
 import Settings from "../../models/settings.model.js";
 import { uploadImage } from "../../utils/cloudinary.js";
 import cloudinary from "../../config/cloudinary.js";
+import throwError from "../../utils/throwError.js";
 
-export const getSettings = async (req: Request, res: Response) => {
+export const getSettings = async (req: Request, res: Response, next: NextFunction) => {
     try {
 
         const settings = await Settings.findOne();
@@ -14,13 +15,11 @@ export const getSettings = async (req: Request, res: Response) => {
         })
 
     } catch (error) {
-        return res.status(500).json({
-            message: "Failed to fetch settings"
-        });
+        return next(error);
     }
 }
 
-export const updateSettings = async (req: Request, res: Response) => {
+export const updateSettings = async (req: Request, res: Response, next: NextFunction) => {
     try {
 
         const { website_title, footer_description } = req.body;
@@ -28,17 +27,13 @@ export const updateSettings = async (req: Request, res: Response) => {
 
 
         if (!website_title?.trim() || !footer_description?.trim()) {
-            return res.status(400).json({
-                message: "All fields are required"
-            })
+            return next(throwError("All fields are required", 400));
         }
 
         const existingSettings = await Settings.findOne();
 
         if (!existingSettings && !file) {
-            return res.status(400).json({
-                message: "Website logo is required"
-            });
+            return next(throwError("Website logo is required", 400));
         }
 
         let website_logo = existingSettings?.website_logo;
@@ -80,8 +75,6 @@ export const updateSettings = async (req: Request, res: Response) => {
         });
 
     } catch (error) {
-        return res.status(500).json({
-            message: "Failed to update settings"
-        });
+        return next(error);
     }
 }

@@ -13,6 +13,8 @@ import { authMiddleware } from './middleware/auth.middleware.js';
 import { adminMiddleware } from './middleware/admin.middleware.js';
 import settingRouter from './routes/admin/settings.routes.js';
 import dashboardRouter from './routes/admin/dashboard.routes.js';
+import errorMiddleware from './middleware/error.middleware.js';
+import notFoundMiddleware from './middleware/not-found.middleware.js';
 
 const app: Application = express();
 
@@ -37,5 +39,11 @@ app.use("/api/admin/article", authMiddleware, articleRouter);
 app.use("/api/admin/comments", authMiddleware, commentRouter);
 app.use('/api/admin/settings', authMiddleware, adminMiddleware, settingRouter);
 app.use('/api/admin/dashboard', authMiddleware, dashboardRouter);
+
+// 404 Not Found
+app.use(notFoundMiddleware);
+
+// Error Handling Middleware
+app.use(errorMiddleware);
 
 export default app;

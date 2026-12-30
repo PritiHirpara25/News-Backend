@@ -1,8 +1,9 @@
-import { type Request, type Response } from "express";
+import { NextFunction, type Request, type Response } from "express";
 import Category from "../../models/category.model.js";
 import mongoose from "mongoose";
+import throwError from "../../utils/throwError.js";
 
-export const getAllCategory = async (req: Request, res: Response) => {
+export const getAllCategory = async (req: Request, res: Response, next: NextFunction) => {
     try {
 
         const categories = await Category.find();
@@ -13,21 +14,17 @@ export const getAllCategory = async (req: Request, res: Response) => {
         });
 
     } catch (error: any) {
-        return res.status(500).json({
-            message: error.message
-        });
+        return next(error);
     }
 }
 
-export const addCategory = async (req: Request, res: Response) => {
+export const addCategory = async (req: Request, res: Response, next: NextFunction) => {
     try {
 
         const { name, description } = req.body;
 
         if (!name) {
-            return res.status(400).json({
-                message: "Name is required"
-            });
+            return next(throwError("Name is required", 400));
         }
 
         const category = await Category.create({
@@ -44,42 +41,32 @@ export const addCategory = async (req: Request, res: Response) => {
 
         // Duplicate name
         if (error.code === 11000) {
-            return res.status(409).json({
-                message: "name already exists"
-            });
+            return next(throwError("name already exists", 409));
         }
 
-        return res.status(500).json({
-            message: error.message
-        });
+        return next(error);
     }
 }
 
-export const updateCategory = async (req: Request, res: Response) => {
+export const updateCategory = async (req: Request, res: Response, next: NextFunction) => {
     try {
 
         const { id } = req.params;
 
         if (typeof id !== "string" || !mongoose.Types.ObjectId.isValid(id)) {
-            return res.status(400).json({
-                message: "Invalid user ID"
-            });
+            return next(throwError("Invalid user ID", 400));
         }
 
         const { name, description } = req.body;
 
         if (!name) {
-            return res.status(400).json({
-                message: "Name is required"
-            });
+            return next(throwError("Name is required", 400));
         }
 
         const category = await Category.findById(id);
 
         if (!category) {
-            return res.status(404).json({
-                message: "Category not found!"
-            })
+            return next(throwError("Category not found!", 404));
         }
 
         category.name = name;
@@ -96,34 +83,26 @@ export const updateCategory = async (req: Request, res: Response) => {
 
         // Duplicate name
         if (error.code === 11000) {
-            return res.status(409).json({
-                message: "name already exists"
-            });
+            return next(throwError("name already exists", 409));
         }
 
-        return res.status(500).json({
-            message: error.message
-        });
+        return next(error);
     }
 }
 
-export const deleteCategory = async (req: Request, res: Response) => {
+export const deleteCategory = async (req: Request, res: Response, next: NextFunction) => {
     try {
 
         const { id } = req.params;
 
         if (typeof id !== "string" || !mongoose.Types.ObjectId.isValid(id)) {
-            return res.status(400).json({
-                message: "Invalid user ID"
-            });
+            return next(throwError("Invalid user ID", 400));
         }
 
         const category = await Category.findOneAndDelete({ _id: id });
 
         if (!category) {
-            return res.status(404).json({
-                message: "Category not found!"
-            })
+            return next(throwError("Category not found!", 404));
         }
 
         return res.status(200).json({
@@ -131,8 +110,6 @@ export const deleteCategory = async (req: Request, res: Response) => {
         })
 
     } catch (error: any) {
-        return res.status(500).json({
-            message: error.message
-        });
+        return next(error);
     }
 }

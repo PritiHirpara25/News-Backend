@@ -1,8 +1,9 @@
-import { type Request, type Response } from "express";
+import { NextFunction, type Request, type Response } from "express";
 import User from "../../models/users.model.js";
 import mongoose from "mongoose";
+import throwError from "../../utils/throwError.js";
 
-export const getAllUsers = async (req: Request, res: Response) => {
+export const getAllUsers = async (req: Request, res: Response, next: NextFunction) => {
     try {
 
         const users = await User.find();
@@ -14,22 +15,18 @@ export const getAllUsers = async (req: Request, res: Response) => {
 
 
     } catch (error: any) {
-        return res.status(500).json({
-            message: error.message
-        });
+        return next(error);
     }
 }
 
-export const addUser = async (req: Request, res: Response) => {
+export const addUser = async (req: Request, res: Response, next: NextFunction) => {
     try {
 
         const { fullname, username, password, role } = req.body;
 
         // Basic validation
         if (!fullname || !username || !password) {
-            return res.status(400).json({
-                message: "All required fields must be provided"
-            });
+            return next(throwError("All required fields must be provided", 400));
         }
 
         const user = await User.create({
@@ -48,41 +45,31 @@ export const addUser = async (req: Request, res: Response) => {
 
         // Duplicate username
         if (error.code === 11000) {
-            return res.status(409).json({
-                message: "Username already exists"
-            });
+            return next(throwError("Username already exists", 409));
         }
 
-        return res.status(500).json({
-            message: error.message
-        });
+        return next(error)
     }
 }
 
-export const updateUser = async (req: Request, res: Response) => {
+export const updateUser = async (req: Request, res: Response, next: NextFunction) => {
     try {
         const { id } = req.params;
 
         if (typeof id !== "string" || !mongoose.Types.ObjectId.isValid(id)) {
-            return res.status(400).json({
-                message: "Invalid user ID"
-            });
+            return next(throwError("Invalid user ID", 400));
         }
 
         const { fullname, password, role } = req.body;
 
         if (!fullname || !role) {
-            return res.status(400).json({
-                message: "Full name and role are required"
-            });
+            return next(throwError("Full name and role are required", 400))
         }
 
         const user = await User.findById(id);
 
         if (!user) {
-            return res.status(404).json({
-                message: "User not found!"
-            });
+            return next(throwError("User not found!", 404));
         }
 
         user.fullname = fullname;
@@ -100,21 +87,22 @@ export const updateUser = async (req: Request, res: Response) => {
         });
 
     } catch (error: any) {
-        return res.status(500).json({
-            message: error.message
-        });
+        // Duplicate username
+        if (error.code === 11000) {
+            return next(throwError("Username already exists", 409));
+        }
+
+        return next(error)
     }
 }
 
-export const deleteUser = async (req: Request, res: Response) => {
+export const deleteUser = async (req: Request, res: Response, next: NextFunction) => {
     try {
 
         const { id } = req.params;
 
         if (typeof id !== "string" || !mongoose.Types.ObjectId.isValid(id)) {
-            return res.status(400).json({
-                message: "Invalid user ID"
-            });
+            return next(throwError("Invalid user ID", 400));
         }
 
         const user = await User.findOneAndDelete({
@@ -122,9 +110,7 @@ export const deleteUser = async (req: Request, res: Response) => {
         });
 
         if (!user) {
-            return res.status(404).json({
-                message: "User not found!"
-            })
+            return next(throwError("User not found", 404));
         }
 
         return res.status(200).json({
@@ -132,8 +118,6 @@ export const deleteUser = async (req: Request, res: Response) => {
         })
 
     } catch (error: any) {
-        return res.status(500).json({
-            message: error.message
-        });
+        return next(error)
     }
 }
