@@ -2,6 +2,7 @@ import { NextFunction, type Request, type Response } from "express";
 import User from "../../models/users.model.js";
 import mongoose from "mongoose";
 import throwError from "../../utils/throwError.js";
+import Articles from "../../models/article.model.js";
 
 export const getAllUsers = async (req: Request, res: Response, next: NextFunction) => {
     try {
@@ -105,13 +106,19 @@ export const deleteUser = async (req: Request, res: Response, next: NextFunction
             return next(throwError("Invalid user ID", 400));
         }
 
-        const user = await User.findOneAndDelete({
-            _id: id
-        });
+        const user = await User.findById(id);
 
         if (!user) {
             return next(throwError("User not found", 404));
         }
+
+        const article = await Articles.findOne({ author: id });
+
+        if (article) {
+            return next(throwError("This User is associated with an article", 400));
+        }
+
+        await user.deleteOne();
 
         return res.status(200).json({
             message: "User deleted successfully!"

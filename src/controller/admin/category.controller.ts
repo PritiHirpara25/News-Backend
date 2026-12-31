@@ -2,6 +2,7 @@ import { NextFunction, type Request, type Response } from "express";
 import Category from "../../models/category.model.js";
 import mongoose from "mongoose";
 import throwError from "../../utils/throwError.js";
+import Articles from "../../models/article.model.js";
 
 export const getAllCategory = async (req: Request, res: Response, next: NextFunction) => {
     try {
@@ -54,7 +55,7 @@ export const updateCategory = async (req: Request, res: Response, next: NextFunc
         const { id } = req.params;
 
         if (typeof id !== "string" || !mongoose.Types.ObjectId.isValid(id)) {
-            return next(throwError("Invalid user ID", 400));
+            return next(throwError("Invalid category ID", 400));
         }
 
         const { name, description } = req.body;
@@ -96,14 +97,22 @@ export const deleteCategory = async (req: Request, res: Response, next: NextFunc
         const { id } = req.params;
 
         if (typeof id !== "string" || !mongoose.Types.ObjectId.isValid(id)) {
-            return next(throwError("Invalid user ID", 400));
+            return next(throwError("Invalid category ID", 400));
         }
 
-        const category = await Category.findOneAndDelete({ _id: id });
+        const category = await Category.findById(id);
 
         if (!category) {
             return next(throwError("Category not found!", 404));
         }
+
+        const article = await Articles.findOne({ category: id });
+
+        if (article) {
+            return next(throwError("This category is associated with an article", 400));
+        }
+
+        await category.deleteOne();
 
         return res.status(200).json({
             message: "Category deleted successfully!"
