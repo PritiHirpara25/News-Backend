@@ -13,9 +13,9 @@ publicNewsRoutes.get("/search", NewsController.searchNews);
 publicNewsRoutes.get("/category/:name", NewsController.getNewsByCategory);
 
 // Get news by author
-publicNewsRoutes.get("/author/:name", NewsController.getNewsByAuthor);
+publicNewsRoutes.get("/author/:id", NewsController.getNewsByAuthor);
 
 // Get single news
-publicNewsRoutes.get("/:slug", NewsController.getSingleNews);
+publicNewsRoutes.get("/:id", NewsController.getSingleNews);
 
 export default publicNewsRoutes;
