@@ -3,6 +3,7 @@ import Articles from "../../models/article.model.js";
 import Category from "../../models/category.model.js";
 import throwError from "../../utils/throwError.js";
 import Settings from "../../models/settings.model.js";
+import Comment from "../../models/comment.model.js";
 
 export const getAllNews = async (req: Request, res: Response, next: NextFunction) => {
     try {
@@ -160,11 +161,14 @@ export const getSingleNews = async (req: Request, res: Response, next: NextFunct
 
         const news = await Articles.findOne({ _id: id })
             .populate("author", 'fullname')
-            .populate("category", { "name": 1, "slug": 1 })
+            .populate("category", { "name": 1, "slug": 1 });
+
+        const comments = await Comment.find({ article: news?._id, status: "approved" });
 
         return res.status(200).json({
             message: "news fetched successfully",
-            news
+            news,
+            comments
         })
 
     } catch (error) {
