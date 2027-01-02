@@ -7,10 +7,18 @@ import Settings from "../../models/settings.model.js";
 export const getAllNews = async (req: Request, res: Response, next: NextFunction) => {
     try {
 
+        const page = Number(req.query.page) || 1;
+        const limit = Number(req.query.limit) || 10;
+        const skip = (page - 1) * limit;
+        const totalNews = await Articles.countDocuments();
+        const totalPages = Math.ceil(totalNews / limit);
+
         const news = await Articles.find()
             .populate("author", 'fullname')
             .populate("category", { "name": 1, "slug": 1 })
-            .sort({ createdAt: -1 });
+            .sort({ createdAt: -1 })
+            .skip(skip)
+            .limit(limit);
 
         const latestNews = await Articles.find()
             .populate("author", 'fullname')
@@ -28,7 +36,13 @@ export const getAllNews = async (req: Request, res: Response, next: NextFunction
             news,
             categories,
             latestNews,
-            settings
+            settings,
+            pagination: {
+                currentPage: page,
+                totalPages,
+                totalNews,
+                limit
+            }
         })
 
     } catch (error) {
@@ -76,14 +90,28 @@ export const getNewsByCategory = async (req: Request, res: Response, next: NextF
             return throwError("Category not found", 404);
         }
 
+        const page = Number(req.query.page) || 1;
+        const limit = Number(req.query.limit) || 10;
+        const skip = (page - 1) * limit;
+        const totalNews = await Articles.countDocuments({ category: category._id });
+        const totalPages = Math.ceil(totalNews / limit);
+
         const news = await Articles.find({ category: category._id })
             .populate("author", 'fullname')
             .populate("category", { "name": 1, "slug": 1 })
-            .sort({ createdAt: -1 });
+            .sort({ createdAt: -1 })
+            .skip(skip)
+            .limit(limit);
 
         return res.status(200).json({
             message: "Category news fetched successfully",
-            news
+            news,
+            pagination: {
+                currentPage: page,
+                totalPages,
+                totalNews,
+                limit
+            }
         })
 
     } catch (error) {
@@ -96,14 +124,28 @@ export const getNewsByAuthor = async (req: Request, res: Response, next: NextFun
 
         const { id } = req.params;
 
+        const page = Number(req.query.page) || 1;
+        const limit = Number(req.query.limit) || 10;
+        const skip = (page - 1) * limit;
+        const totalNews = await Articles.countDocuments({ author: id });
+        const totalPages = Math.ceil(totalNews / limit);
+
         const news = await Articles.find({ author: id })
             .populate("author", 'fullname')
             .populate("category", { "name": 1, "slug": 1 })
-            .sort({ createdAt: -1 });
+            .sort({ createdAt: -1 })
+            .skip(skip)
+            .limit(limit);
 
         return res.status(200).json({
             message: "Author news fetched successfully",
-            news
+            news,
+            pagination: {
+                currentPage: page,
+                totalPages,
+                totalNews,
+                limit
+            }
         })
 
     } catch (error) {
